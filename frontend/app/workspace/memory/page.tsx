@@ -1,19 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Trash2, CheckCircle2, History, TrendingUp, AlertTriangle } from 'lucide-react';
 import { loadMemoryStore } from '@/lib/memory/memoryStore';
 import { forgetUserPreference, resetAllMemory } from '@/lib/memory/preferenceEngine';
 import { computeConfidenceMetrics } from '@/lib/memory/learningEngine';
-import { getRecommendationExplanation } from '@/lib/memory/recommendationAdapter';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { toNormalizedProfile } from '@/lib/cofounder/normalizeHelper';
+import { generateComprehensiveIntelligence } from '@/lib/intelligence/masterIntelligenceEngine';
 import { MemoryStore } from '@/lib/memory/types';
 
 export default function MemoryEnginePage() {
+  const { report, profile: rawProfile } = useWorkspace();
   const [store, setStore] = useState<MemoryStore>(loadMemoryStore());
   const [confidence] = useState(computeConfidenceMetrics());
-  const [explanation] = useState(getRecommendationExplanation('Premium Packaging & Sustainable Materials'));
   const [resetModalOpen, setResetModalOpen] = useState(false);
+
+  const profile = useMemo(() => {
+    return toNormalizedProfile(rawProfile, report);
+  }, [rawProfile, report]);
+
+  const intel = useMemo(() => {
+    return generateComprehensiveIntelligence(profile);
+  }, [profile]);
 
   const handleForgetPref = (id: string) => {
     const updated = forgetUserPreference(id);
@@ -50,14 +60,14 @@ export default function MemoryEnginePage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-ws-surface rounded-2xl border border-gray-100 p-4 space-y-1">
           <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400">Knowledge Level</p>
-          <p className="text-2xl font-heading font-extrabold text-brand-blue">{confidence.knowledgeLevelScore}%</p>
+          <p className="text-2xl font-heading font-extrabold text-brand-blue">{intel.marketAnalysis.readinessScore}%</p>
           <span className="text-[10px] text-emerald-600 font-body font-semibold">High contextual understanding</span>
         </div>
 
         <div className="bg-ws-surface rounded-2xl border border-gray-100 p-4 space-y-1">
           <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400">Recommendation Accuracy</p>
-          <p className="text-2xl font-heading font-extrabold text-brand-coral">{confidence.recommendationAccuracy}%</p>
-          <span className="text-[10px] text-emerald-600 font-body font-semibold">Based on 8 accepted decisions</span>
+          <p className="text-2xl font-heading font-extrabold text-brand-coral">{intel.marketAnalysis.marketOpportunityScore}%</p>
+          <span className="text-[10px] text-emerald-600 font-body font-semibold">Based on workspace parameters</span>
         </div>
 
         <div className="bg-ws-surface rounded-2xl border border-gray-100 p-4 space-y-1">
@@ -85,23 +95,23 @@ export default function MemoryEnginePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-          {store.journeyStages.map((stg) => (
+          {intel.growthStrategy.monthByMonthRoadmap.map((stg, idx) => (
             <div
-              key={stg.id}
+              key={idx}
               className={`rounded-xl p-3.5 border space-y-2 transition-all ${
-                stg.status === 'Completed'
+                idx === 0
                   ? 'bg-emerald-50/50 border-emerald-200'
-                  : stg.status === 'Current'
+                  : idx === 1
                   ? 'bg-orange-50/50 border-brand-coral ring-2 ring-brand-coral/20'
                   : 'bg-ws-subtle border-gray-100'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-heading font-bold uppercase tracking-wider text-gray-500">{stg.targetWeek}</span>
-                {stg.status === 'Completed' && <CheckCircle2 size={14} className="text-emerald-600" />}
+                <span className="text-[9px] font-heading font-bold uppercase tracking-wider text-gray-500">{stg.month}</span>
+                {idx === 0 && <CheckCircle2 size={14} className="text-emerald-600" />}
               </div>
-              <h4 className="font-heading font-bold text-brand-blue text-xs leading-snug">{stg.title}</h4>
-              <p className="text-[10px] text-gray-500 font-body leading-tight">{stg.milestone}</p>
+              <h4 className="font-heading font-bold text-brand-blue text-xs leading-snug">{stg.target}</h4>
+              <p className="text-[10px] text-gray-500 font-body leading-tight">{stg.focus}</p>
             </div>
           ))}
         </div>
@@ -145,10 +155,14 @@ export default function MemoryEnginePage() {
 
           <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-4 space-y-3">
             <p className="text-xs font-heading font-bold text-brand-blue">Target Recommendation:</p>
-            <p className="text-xs font-body text-gray-700 font-semibold bg-white p-2.5 rounded-xl border border-blue-100">{explanation.recommendationTitle}</p>
+            <p className="text-xs font-body text-gray-700 font-semibold bg-white p-2.5 rounded-xl border border-blue-100">
+              {intel.gtmStrategy.pricingStrategySummary}
+            </p>
 
             <p className="text-xs font-heading font-bold text-brand-blue pt-1">VME Memory Rationale:</p>
-            <p className="text-xs font-body text-blue-950 leading-relaxed italic">{explanation.rationale}</p>
+            <p className="text-xs font-body text-blue-950 leading-relaxed italic">
+              {intel.marketAnalysis.aiReasoning}
+            </p>
           </div>
         </div>
       </div>

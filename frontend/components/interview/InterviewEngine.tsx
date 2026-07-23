@@ -87,7 +87,7 @@ export default function InterviewEngine() {
           question={currentQuestion}
           questionIndex={state.currentQuestionIndex}
           totalQuestions={state.questions.length}
-          answer={currentAnswer}
+          answer={currentAnswer ?? ''}
           direction={state.direction}
           onAnswerChange={(val) => setAnswer(currentQuestion.id, val)}
           onNext={goNext}

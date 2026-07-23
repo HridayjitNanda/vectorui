@@ -40,7 +40,7 @@ export interface MarketSizingData {
 
 export interface InvestorQuestionSim {
   id: string;
-  category: 'Business Model' | 'Moat & Competition' | 'Financials' | 'Go-To-Market' | 'Team & Execution';
+  category: 'Business Model' | 'Moat & Competition' | 'Financials' | 'Go-To-Market' | 'Team & Execution' | string;
   questionText: string;
   hintText: string;
   sampleAnswer: string;
@@ -53,6 +53,6 @@ export interface InvestorReadinessScore {
   financialPlanningScore: number;
   executionReadinessScore: number;
   competitivePositionScore: number;
-  readinessLabel: 'Investment Ready' | 'Near Ready' | 'Early Stage';
+  readinessLabel: 'Investment Ready' | 'Near Ready' | 'Early Stage' | string;
   improvementSteps: string[];
 }

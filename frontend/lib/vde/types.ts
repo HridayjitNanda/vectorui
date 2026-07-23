@@ -51,6 +51,9 @@ export interface StrategyAlternative {
   cons: string[];
   tradeoffs: string;
   bestFor: string;
+  budgetDiff?: string;
+  riskDiff?: string;
+  expectedOutcome?: string;
 }
 
 export interface ConfidenceRating {
@@ -132,6 +135,7 @@ export interface LocationIntelData {
     shippingZones: string[];
     targetCities: string[];
   };
+  reasoning?: string;
 }
 
 export interface SupplierItem {

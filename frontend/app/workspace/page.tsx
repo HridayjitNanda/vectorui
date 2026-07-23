@@ -18,16 +18,16 @@ function StatCard({ icon: Icon, label, value, sub, color, href }: {
   return (
     <motion.div variants={card}>
       <Link href={href}>
-        <div className="bg-ws-surface rounded-2xl border border-gray-100 p-5 hover:shadow-card transition-all duration-200 cursor-pointer group">
-          <div className="flex items-start justify-between mb-4">
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${color}`}>
-              <Icon size={17} className="text-white" />
+        <div className="bg-white rounded-2xl border-2.5 border-[#1E1E2A] p-5 shadow-[4px_4px_0px_#1E1E2A] hover:shadow-[7px_7px_0px_#1E1E2A] hover:-translate-y-1 transition-all duration-200 cursor-pointer group">
+          <div className="flex items-start justify-between mb-3">
+            <div className={`w-9 h-9 rounded-xl border-2 border-[#1E1E2A] flex items-center justify-center ${color} shadow-[2px_2px_0px_#1E1E2A]`}>
+              <Icon size={17} className="text-[#1E1E2A]" />
             </div>
-            <ArrowRight size={14} className="text-gray-300 group-hover:text-gray-500 group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight size={14} className="text-[#1E1E2A]/40 group-hover:text-[#FF7B6B] group-hover:translate-x-0.5 transition-all" />
           </div>
-          <p className="text-[11px] text-ws-muted font-body uppercase tracking-wider mb-1">{label}</p>
-          <p className="text-2xl font-heading font-bold text-brand-blue">{value}</p>
-          <p className="text-xs text-gray-400 mt-1">{sub}</p>
+          <p className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#1E1E2A]/70 mb-0.5">{label}</p>
+          <p className="text-2xl font-heading font-black text-[#1E1E2A]">{value}</p>
+          <p className="text-xs text-[#1E1E2A]/80 font-body mt-0.5">{sub}</p>
         </div>
       </Link>
     </motion.div>
@@ -112,31 +112,31 @@ export default function WorkspaceDashboard() {
 
       {/* Today's Focus Section */}
       {focusActions.length > 0 && (
-        <div className="bg-brand-blue text-white rounded-3xl p-6 shadow-xl mb-6 space-y-4">
+        <div className="bg-[#FFD84D] text-[#1E1E2A] rounded-3xl p-6 border-3 border-[#1E1E2A] shadow-[6px_6px_0px_#1E1E2A] mb-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles size={18} className="text-brand-coral" />
-              <h2 className="font-heading font-extrabold text-lg">Today&apos;s Focus</h2>
+              <Sparkles size={18} className="text-[#FF7B6B]" />
+              <h2 className="font-heading font-black text-xl">Today&apos;s Focus</h2>
             </div>
-            <span className="text-xs bg-white/10 text-brand-coral px-3 py-1 rounded-full font-heading font-bold">
+            <span className="text-xs bg-[#FF7B6B] text-white px-3 py-1 rounded-xl border border-[#1E1E2A] font-heading font-extrabold shadow-[2px_2px_0px_#1E1E2A]">
               {focusActions.length} Priority Actions
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {focusActions.map((act) => (
-              <div key={act.id} className="bg-white/10 backdrop-blur-md rounded-2xl p-4 space-y-2 border border-white/10 flex flex-col justify-between">
+              <div key={act.id} className="bg-white rounded-2xl p-4 space-y-2 border-2 border-[#1E1E2A] shadow-[3px_3px_0px_#1E1E2A] flex flex-col justify-between">
                 <div className="space-y-1">
-                  <span className="text-[9px] font-heading font-bold uppercase tracking-wider bg-brand-coral text-white px-2 py-0.5 rounded-full">
+                  <span className="text-[9px] font-heading font-extrabold uppercase tracking-wider bg-[#FF7B6B] text-white px-2 py-0.5 rounded-md border border-[#1E1E2A]">
                     {act.priority} Priority
                   </span>
-                  <h3 className="font-heading font-bold text-sm text-white">{act.title}</h3>
-                  <p className="text-[11px] text-white/70 font-body leading-snug">{act.reason}</p>
+                  <h3 className="font-heading font-extrabold text-sm text-[#1E1E2A]">{act.title}</h3>
+                  <p className="text-[11px] text-[#1E1E2A]/80 font-body leading-snug">{act.reason}</p>
                 </div>
 
                 <Link
                   href={act.href}
-                  className="inline-flex items-center gap-1 text-xs font-heading font-bold text-brand-coral hover:underline pt-2"
+                  className="inline-flex items-center gap-1 text-xs font-heading font-extrabold text-[#FF7B6B] hover:underline pt-2"
                 >
                   {act.actionType} →
                 </Link>
@@ -152,25 +152,23 @@ export default function WorkspaceDashboard() {
           {alerts.map((alt) => (
             <div
               key={alt.id}
-              className={`rounded-2xl p-4 border space-y-2 flex flex-col justify-between ${
+              className={`rounded-2xl p-4 border-2 border-[#1E1E2A] shadow-[3px_3px_0px_#1E1E2A] space-y-2 flex flex-col justify-between ${
                 alt.type === 'risk'
-                  ? 'bg-red-50/40 border-red-100'
+                  ? 'bg-[#FF6FAE]/20'
                   : alt.type === 'opportunity'
-                  ? 'bg-emerald-50/40 border-emerald-100'
-                  : 'bg-blue-50/40 border-blue-100'
+                  ? 'bg-[#4FC3C8]/20'
+                  : 'bg-[#FFD84D]/30'
               }`}
             >
               <div className="space-y-1">
-                <span className={`text-[9px] font-heading font-bold uppercase tracking-wider ${
-                  alt.type === 'risk' ? 'text-red-600' : alt.type === 'opportunity' ? 'text-emerald-700' : 'text-blue-700'
-                }`}>
+                <span className="text-[9px] font-heading font-extrabold uppercase tracking-wider bg-[#1E1E2A] text-white px-2 py-0.5 rounded-md">
                   {alt.type.toUpperCase()} ALERT
                 </span>
-                <h4 className="font-heading font-bold text-brand-blue text-xs">{alt.title}</h4>
-                <p className="text-[11px] text-gray-600 font-body leading-snug">{alt.text}</p>
+                <h4 className="font-heading font-extrabold text-[#1E1E2A] text-xs">{alt.title}</h4>
+                <p className="text-[11px] text-[#1E1E2A]/85 font-body leading-snug">{alt.text}</p>
               </div>
 
-              <Link href={alt.actionHref} className="text-[11px] font-heading font-semibold text-brand-coral hover:underline">
+              <Link href={alt.actionHref} className="text-[11px] font-heading font-extrabold text-[#FF7B6B] hover:underline">
                 {alt.actionText} →
               </Link>
             </div>

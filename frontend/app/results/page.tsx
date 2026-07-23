@@ -104,6 +104,35 @@ export default function ResultsPage() {
 
           localStorage.setItem('vector_workspace_report_v1', JSON.stringify(workspaceReport));
           localStorage.setItem('vector_workspace_profile_v1', JSON.stringify(report.profile));
+
+          // Save workspace into persistent store
+          const newWsItem = {
+            id: `ws-${Date.now()}`,
+            name: report.profile.businessName || bType,
+            industry: report.profile.industry || bType,
+            location: report.profile.city || 'India',
+            budget: report.profile.budgetFormatted || '₹5,00,000',
+            goals: report.summary.data?.goal || 'Launch startup',
+            healthScore: report.healthScore?.data?.overallScore || 89,
+            progress: 40,
+            lastOpened: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+            profile: report.profile,
+            report: workspaceReport,
+            decisions: [
+              {
+                id: `dec-${Date.now()}`,
+                timestamp: new Date().toISOString(),
+                title: `Startup Generated: ${report.profile.businessName || bType}`,
+                description: `Created initial AI strategy report for ${report.profile.industry} in ${report.profile.city}.`,
+                type: 'created' as const,
+              },
+            ],
+          };
+
+          const { saveWorkspace, setActiveWorkspaceId } = await import('@/lib/workspace/store');
+          saveWorkspace(newWsItem);
+          setActiveWorkspaceId(newWsItem.id);
         }
 
         // Mark all agents done, show success, then redirect

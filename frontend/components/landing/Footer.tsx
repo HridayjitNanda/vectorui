@@ -1,35 +1,29 @@
 "use client";
 
-import { Github } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 
 const footerLinks = [
-  { label: "GitHub", href: "https://github.com", icon: <Github size={14} /> },
-  { label: "Privacy", href: "/privacy" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Features ✦", href: "#features" },
+  { label: "How It Works ⚡", href: "#how-it-works" },
+  { label: "AI Panel 🎓", href: "#ai-panel" },
+  { label: "Investor Mode 💼", href: "#investor" },
 ];
 
 export default function Footer() {
   return (
-    <footer className="bg-brand-offwhite border-t border-gray-200/60 py-10">
+    <footer className="bg-[#FFF1D6] border-t-3 border-[#1E1E2A] py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-          {/* Logo */}
+          
+          {/* Logo Badge */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-coral flex items-center justify-center shadow-coral">
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-                <path
-                  d="M3 4L10 16L17 4"
-                  stroke="white"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="10" cy="10" r="2.5" fill="white" />
-              </svg>
+            <div className="bg-[#FF7B6B] text-white px-3.5 py-1.5 rounded-xl border-2 border-[#1E1E2A] shadow-[2.5px_2.5px_0px_#1E1E2A] flex items-center gap-1.5 -rotate-2">
+              <Sparkles size={16} className="text-[#FFD84D]" />
+              <span className="font-heading font-extrabold text-base tracking-tight text-[#1E1E2A]">
+                Vector<span className="text-[#FFD84D]">.ai</span>
+              </span>
             </div>
-            <span className="font-heading font-bold text-brand-blue text-lg">Vector</span>
           </Link>
 
           {/* Links */}
@@ -38,18 +32,23 @@ export default function Footer() {
               <a
                 key={link.label}
                 href={link.href}
-                className="flex items-center gap-1.5 font-body text-sm text-text-muted hover:text-brand-coral transition-colors duration-200"
+                className="font-heading font-bold text-xs uppercase tracking-wider text-[#1E1E2A] hover:text-[#FF7B6B] transition-colors"
               >
-                {link.icon}
                 {link.label}
               </a>
             ))}
           </nav>
 
           {/* Copyright */}
-          <p className="font-body text-xs text-text-muted text-center sm:text-right">
-            © {new Date().getFullYear()} Vector. All rights reserved.
-          </p>
+          <div className="text-center sm:text-right space-y-1">
+            <span className="inline-block bg-[#FFD84D] text-[#1E1E2A] text-[10px] font-heading font-extrabold uppercase px-2 py-0.5 rounded-md border border-[#1E1E2A] rotate-1">
+              AI Business Co-Founder 🚀
+            </span>
+            <p className="font-body text-xs text-[#1E1E2A]/70">
+              © {new Date().getFullYear()} Vector OS. Built for Founders.
+            </p>
+          </div>
+
         </div>
       </div>
     </footer>

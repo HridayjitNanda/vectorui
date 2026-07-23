@@ -22,14 +22,14 @@ export default function CoFounderPage() {
 
   useEffect(() => {
     if (profile) {
-      const savedHistory = loadChatHistory();
-      const savedDecisions = loadDecisionLogs();
+      const savedHistory = loadChatHistory(profile.businessName);
+      const savedDecisions = loadDecisionLogs(profile.businessName);
 
       if (savedHistory.length === 0) {
         const welcomeMsg: CoFounderMessage = {
           id: 'welcome-1',
           sender: 'cofounder',
-          text: `Welcome back! As co-founder of ${profile.businessName}, I'm focused on our ₹${profile.budgetValue.toLocaleString('en-IN')} launch strategy in ${profile.city}. All workspace data, suppliers, and risks are loaded into my context. What shall we tackle today?`,
+          text: `Welcome back! As co-founder of **${profile.businessName}**, I'm focused on our ${profile.budgetFormatted} launch strategy in ${profile.city}. All workspace data, suppliers, and risks for ${profile.businessType} are loaded into my context. What shall we tackle today?`,
           timestamp: 'Just now',
           actions: [
             { label: 'Review Launch Roadmap', href: '/workspace/roadmap' },
@@ -37,13 +37,13 @@ export default function CoFounderPage() {
           ],
         };
         setMessages([welcomeMsg]);
-        saveChatHistory([welcomeMsg]);
+        saveChatHistory([welcomeMsg], profile.businessName);
       } else {
         setMessages(savedHistory);
       }
       setDecisions(savedDecisions);
     }
-  }, [profile]);
+  }, [profile?.businessName, profile?.city, profile?.budgetFormatted, profile?.businessType]);
 
   if (!profile) return null;
 
@@ -57,7 +57,7 @@ export default function CoFounderPage() {
 
     const updatedMessages = [...messages, userMsg];
     setMessages(updatedMessages);
-    saveChatHistory(updatedMessages);
+    saveChatHistory(updatedMessages, profile.businessName);
     setIsThinking(true);
 
     try {
@@ -74,7 +74,7 @@ export default function CoFounderPage() {
       });
 
       const data = await res.json();
-      if (data.success && data.response) {
+      if (data.response) {
         const botMsg: CoFounderMessage = {
           id: `c-${Date.now()}`,
           sender: 'cofounder',
@@ -87,17 +87,26 @@ export default function CoFounderPage() {
         };
         const finalMessages = [...updatedMessages, botMsg];
         setMessages(finalMessages);
-        saveChatHistory(finalMessages);
+        saveChatHistory(finalMessages, profile.businessName);
       }
     } catch (err) {
       console.error('Co-Founder Chat error:', err);
+      const fallbackBotMsg: CoFounderMessage = {
+        id: `c-err-${Date.now()}`,
+        sender: 'cofounder',
+        text: `Regarding "${query}" for ${profile.businessName}: My strategic advice is to focus on Month 1 product-market fit in ${profile.city}, keeping 35% capital for core inventory and 25% for targeted customer acquisition.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      const finalMessages = [...updatedMessages, fallbackBotMsg];
+      setMessages(finalMessages);
+      saveChatHistory(finalMessages, profile.businessName);
     } finally {
       setIsThinking(false);
     }
   };
 
   const handleLogDecision = (record: DecisionLogRecord) => {
-    const updated = saveDecisionLog(record);
+    const updated = saveDecisionLog(record, profile.businessName);
     setDecisions(updated);
   };
 

@@ -3,22 +3,45 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, LayoutDashboard, Building2, TrendingUp, MapPin, Package, Wallet, Target, Rocket, ShieldAlert, GitCompare, Sparkles, History, Settings, ArrowRight } from 'lucide-react';
+import {
+  Search, LayoutDashboard, Building2, TrendingUp, MapPin, Package,
+  Wallet, Target, Rocket, ShieldAlert, GitCompare, Sparkles, History,
+  Settings, Zap, FileText, Palette, Plug, Mail, Brain, Globe, Scale, Briefcase, Users, CheckSquare, Calendar
+} from 'lucide-react';
 
-const PAGES = [
-  { href: '/workspace',             label: 'Dashboard',           icon: LayoutDashboard, desc: 'Business health overview' },
-  { href: '/workspace/overview',    label: 'Business Overview',   icon: Building2,       desc: 'Goals, USP, business model' },
-  { href: '/workspace/market',      label: 'Market Intelligence', icon: TrendingUp,      desc: 'Demand, trends, segments' },
-  { href: '/workspace/location',    label: 'Location Analysis',   icon: MapPin,          desc: 'Areas, rent, foot traffic' },
-  { href: '/workspace/suppliers',   label: 'Suppliers',           icon: Package,         desc: 'Vendor database & ratings' },
-  { href: '/workspace/budget',      label: 'Budget Planner',      icon: Wallet,          desc: 'Allocation & categories' },
-  { href: '/workspace/competition', label: 'Competition',         icon: Target,          desc: 'Competitors & market gaps' },
-  { href: '/workspace/roadmap',     label: 'Launch Roadmap',      icon: Rocket,          desc: 'Week-by-week milestones' },
-  { href: '/workspace/risks',       label: 'Risk Dashboard',      icon: ShieldAlert,     desc: 'Risk scores & mitigation' },
-  { href: '/workspace/strategies',  label: 'Compare Strategies',  icon: GitCompare,      desc: 'Conservative vs aggressive' },
-  { href: '/workspace/advisor',     label: 'AI Advisor',          icon: Sparkles,        desc: 'Expert recommendations' },
-  { href: '/workspace/decisions',   label: 'Decision History',    icon: History,         desc: 'Version timeline' },
-  { href: '/workspace/settings',    label: 'Settings',            icon: Settings,        desc: 'Preferences & export' },
+const CAPABILITIES = [
+  { href: '/workspace', label: 'Command Center', icon: LayoutDashboard, category: 'Core', desc: 'Main AI workspace landing' },
+  { href: '/workspace/overview', label: 'Business Profile', icon: Building2, category: 'Business', desc: 'Goals, USP, current status' },
+  
+  // Execution Hub
+  { href: '/workspace/actions', label: 'Action Center', icon: Zap, category: 'Execution', desc: 'High priority tasks & actions' },
+  { href: '/workspace/roadmap', label: 'Launch Roadmap', icon: Rocket, category: 'Execution', desc: 'Week-by-week execution milestones' },
+  { href: '/workspace/suppliers', label: 'Supplier Sourcing Database', icon: Package, category: 'Execution', desc: 'Find & compare regional vendors' },
+  { href: '/workspace/budget', label: 'Review Budget & Capital', icon: Wallet, category: 'Execution', desc: 'Allocate funds & financial planning' },
+  { href: '/workspace/documents', label: 'Documents & Decks Generator', icon: FileText, category: 'Execution', desc: 'Export PDF business plan' },
+  { href: '/workspace/emails', label: 'Outreach Email Generator', icon: Mail, category: 'Execution', desc: 'Draft supplier & vendor cold emails' },
+
+  // Vector Intelligence
+  { href: '/workspace/intelligence', label: 'Real-World Intelligence', icon: Globe, category: 'Intelligence', desc: 'GIS map pins, MSME open data' },
+  { href: '/workspace/memory', label: 'Vector Memory Engine', icon: Brain, category: 'Intelligence', desc: 'Learned preferences & confidence trends' },
+  { href: '/workspace/market', label: 'Market Intelligence & Demand', icon: TrendingUp, category: 'Intelligence', desc: 'TAM/SAM/SOM demand & trends' },
+  { href: '/workspace/competition', label: 'Analyze Competitors & Reviews', icon: Target, category: 'Intelligence', desc: 'Competitor complaint pattern gaps' },
+  { href: '/workspace/location', label: 'Location Analysis & Foot Traffic', icon: MapPin, category: 'Intelligence', desc: 'Commercial retail & rent estimates' },
+
+  // Strategy Studio
+  { href: '/workspace/reasoning', label: 'AI Expert Panel Debate', icon: Scale, category: 'Strategy', desc: '7 domain advisors debate decisions' },
+  { href: '/workspace/investor', label: 'Generate Investor Pitch Deck', icon: Briefcase, category: 'Strategy', desc: '12-slide presentation & simulator' },
+  { href: '/workspace/branding', label: 'Create Marketing & Brand Kit', icon: Palette, category: 'Strategy', desc: 'Brand identity & social content' },
+  { href: '/workspace/strategies', label: 'Compare Business Strategies', icon: GitCompare, category: 'Strategy', desc: 'Conservative vs aggressive launch' },
+  { href: '/workspace/decisions', label: 'Decision History Timeline', icon: History, category: 'Strategy', desc: 'Audited log of business choices' },
+  { href: '/workspace/cofounder', label: 'AI Co-Founder Chat', icon: Sparkles, category: 'Strategy', desc: 'Contextual AI strategy partner' },
+
+  // Collaboration & System
+  { href: '/workspace/team', label: 'Team Overview', icon: Users, category: 'Collaboration', desc: 'Workload distribution & roles' },
+  { href: '/workspace/tasks', label: 'Kanban Tasks Board', icon: CheckSquare, category: 'Collaboration', desc: 'Task management & assignments' },
+  { href: '/workspace/meetings', label: 'Team Strategy Meetings', icon: Calendar, category: 'Collaboration', desc: 'Automated meeting agendas' },
+  { href: '/workspace/integrations', label: 'Integrations Hub', icon: Plug, category: 'System', desc: 'Shopify, Stripe, Notion, Google' },
+  { href: '/workspace/settings', label: 'Workspace Settings', icon: Settings, category: 'System', desc: 'Preferences & account config' },
 ];
 
 interface Props { open: boolean; onClose: () => void; }
@@ -29,9 +52,10 @@ export default function CommandPalette({ open, onClose }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const filtered = PAGES.filter(p =>
-    p.label.toLowerCase().includes(query.toLowerCase()) ||
-    p.desc.toLowerCase().includes(query.toLowerCase())
+  const filtered = CAPABILITIES.filter(c =>
+    c.label.toLowerCase().includes(query.toLowerCase()) ||
+    c.desc.toLowerCase().includes(query.toLowerCase()) ||
+    c.category.toLowerCase().includes(query.toLowerCase())
   );
 
   const navigate = useCallback((href: string) => {
@@ -41,13 +65,13 @@ export default function CommandPalette({ open, onClose }: Props) {
     setSelected(0);
   }, [router, onClose]);
 
-  // Global keyboard shortcut
+  // Global keyboard shortcut ⌘K / Ctrl+K
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         if (open) onClose(); else {
-          // open is handled by parent
+          // Trigger open in parent handler if needed
         }
       }
     };
@@ -80,66 +104,76 @@ export default function CommandPalette({ open, onClose }: Props) {
       {open && (
         <>
           {/* Backdrop */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50" onClick={onClose} />
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-[#1E1E2A]/60 backdrop-blur-sm z-50"
+            onClick={onClose}
+          />
 
-          {/* Palette */}
+          {/* Raycast Poster Command Palette */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -10 }}
             transition={{ duration: 0.15 }}
-            className="fixed top-[20%] left-1/2 -translate-x-1/2 w-full max-w-lg bg-white rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.18)] border border-gray-100 z-50 overflow-hidden"
+            className="fixed top-[15%] left-1/2 -translate-x-1/2 w-full max-w-xl bg-[#FFF9EF] rounded-3xl border-3 border-[#1E1E2A] shadow-[8px_8px_0px_#1E1E2A] z-50 overflow-hidden"
           >
-            {/* Search input */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-gray-100">
-              <Search size={16} className="text-gray-400 flex-shrink-0" />
+            {/* Header Input */}
+            <div className="flex items-center gap-3 px-5 py-4 border-b-2 border-[#1E1E2A] bg-white">
+              <Search size={18} className="text-[#FF7B6B]" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={e => { setQuery(e.target.value); setSelected(0); }}
-                placeholder="Search pages, insights, features…"
-                className="flex-1 text-sm font-body text-brand-blue placeholder-gray-400 outline-none bg-transparent"
+                placeholder="Search any AI capability (e.g., 'Generate pitch', 'Analyze competitors')..."
+                className="w-full text-sm font-heading font-extrabold text-[#1E1E2A] bg-transparent outline-none placeholder:text-[#1E1E2A]/50"
               />
-              <kbd className="text-[10px] bg-gray-100 text-gray-500 px-2 py-1 rounded font-mono">ESC</kbd>
+              <kbd className="text-[10px] font-mono bg-[#FFD84D] text-[#1E1E2A] px-2 py-1 rounded-md border border-[#1E1E2A]">ESC</kbd>
             </div>
 
-            {/* Results */}
-            <div className="max-h-72 overflow-y-auto py-2">
-              {filtered.length === 0 && (
-                <p className="text-center text-sm text-gray-400 py-8 font-body">No results for &ldquo;{query}&rdquo;</p>
+            {/* Results List */}
+            <div className="max-h-[360px] overflow-y-auto p-3 space-y-1">
+              {filtered.length > 0 ? (
+                filtered.map((item, idx) => {
+                  const Icon = item.icon;
+                  const isSel = idx === selected;
+                  return (
+                    <div
+                      key={item.href + item.label}
+                      onClick={() => navigate(item.href)}
+                      onMouseEnter={() => setSelected(idx)}
+                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl cursor-pointer transition-all ${
+                        isSel
+                          ? 'bg-[#FF7B6B] text-white border-2 border-[#1E1E2A] shadow-[2.5px_2.5px_0px_#1E1E2A]'
+                          : 'hover:bg-[#FFD6B8]/40 text-[#1E1E2A]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon size={16} className="flex-shrink-0" />
+                        <div>
+                          <p className="font-heading font-extrabold text-xs leading-none">{item.label}</p>
+                          <p className={`text-[10px] font-body mt-0.5 ${isSel ? 'text-white/90' : 'text-[#1E1E2A]/70'}`}>{item.desc}</p>
+                        </div>
+                      </div>
+                      <span className={`text-[9px] font-heading font-extrabold uppercase px-2 py-0.5 rounded-md border ${
+                        isSel ? 'bg-white text-[#1E1E2A] border-[#1E1E2A]' : 'bg-[#FFD84D] text-[#1E1E2A] border-[#1E1E2A]'
+                      }`}>
+                        {item.category}
+                      </span>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="p-8 text-center text-xs font-body text-[#1E1E2A]/60">
+                  No matching AI capabilities found for &ldquo;{query}&rdquo;.
+                </div>
               )}
-              {filtered.map((page, idx) => {
-                const Icon = page.icon;
-                return (
-                  <button key={page.href} onClick={() => navigate(page.href)}
-                    onMouseEnter={() => setSelected(idx)}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left ${
-                      selected === idx ? 'bg-ws-active' : 'hover:bg-gray-50'
-                    }`}
-                  >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      selected === idx ? 'bg-brand-coral/10' : 'bg-gray-100'
-                    }`}>
-                      <Icon size={15} className={selected === idx ? 'text-brand-coral' : 'text-gray-500'} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-heading font-semibold truncate ${selected === idx ? 'text-ws-active-text' : 'text-brand-blue'}`}>
-                        {page.label}
-                      </p>
-                      <p className="text-xs text-gray-400 truncate">{page.desc}</p>
-                    </div>
-                    {selected === idx && <ArrowRight size={14} className="text-brand-coral flex-shrink-0" />}
-                  </button>
-                );
-              })}
             </div>
 
-            {/* Footer hint */}
-            <div className="px-4 py-2.5 border-t border-gray-100 flex items-center gap-4 text-[10px] text-gray-400 font-body">
-              <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded font-mono">↑↓</kbd> navigate</span>
-              <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded font-mono">↵</kbd> open</span>
-              <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded font-mono">esc</kbd> close</span>
+            {/* Footer */}
+            <div className="px-5 py-2.5 border-t-2 border-[#1E1E2A] bg-[#FFF1D6] flex items-center justify-between text-[10px] font-heading font-bold text-[#1E1E2A]">
+              <span>Vector Raycast Menu ✦</span>
+              <span>Use ↑ ↓ to navigate, ↵ to select</span>
             </div>
           </motion.div>
         </>

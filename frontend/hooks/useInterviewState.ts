@@ -32,7 +32,9 @@ function saveToStorage(state: InterviewState): void {
 
 export function clearInterviewStorage(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(STORAGE_KEY);
+    }
   } catch {
     /* ignore */
   }
@@ -52,24 +54,29 @@ export function useInterviewState() {
   const [state, setState] = useState<InterviewState>(initialState);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  /* ── Restore from localStorage on mount ─── */
+  /* ── Initialize fresh state or restore active session ─── */
   useEffect(() => {
+    // Check if user came with a resume flag or ongoing session
     const saved = loadFromStorage();
     if (
       saved &&
+      saved.businessType &&
       saved.businessCategory &&
       saved.answers &&
-      saved.flowPhase &&
-      saved.flowPhase !== 'complete' &&
-      saved.flowPhase !== 'analyzing' // restart from interview if refreshed during analyzing
+      saved.flowPhase === 'interview' &&
+      typeof saved.currentQuestionIndex === 'number'
     ) {
       const questions = getActiveQuestions(saved.businessCategory, saved.answers);
       setState({
         ...initialState,
         ...saved,
         questions,
-        flowPhase: saved.flowPhase,
+        flowPhase: 'interview',
       });
+    } else {
+      // Force clean fresh start at Step 1 (Search / Idea Selection)
+      clearInterviewStorage();
+      setState(initialState);
     }
     setIsHydrated(true);
   }, []);
@@ -82,6 +89,12 @@ export function useInterviewState() {
   }, [state, isHydrated]);
 
   /* ── Actions ─────────────────────────────── */
+
+  /** Restart interview from Step 1 */
+  const restartInterview = useCallback(() => {
+    clearInterviewStorage();
+    setState(initialState);
+  }, []);
 
   /** Step 1 submit: detect category, generate questions, enter loading phase */
   const startInterview = useCallback((businessType: string) => {
@@ -99,83 +112,61 @@ export function useInterviewState() {
 
   /** Called after loading animation completes */
   const beginQuestions = useCallback(() => {
-    setState((prev) => ({ ...prev, flowPhase: 'interview' }));
+    setState((prev) => ({
+      ...prev,
+      flowPhase: 'interview',
+      currentQuestionIndex: 0,
+    }));
   }, []);
 
-  /** Set an answer and recalculate active questions (for conditional logic) */
+  /** Update an answer in state and recompute active questions */
   const setAnswer = useCallback((questionId: string, value: AnswerValue) => {
     setState((prev) => {
-      const newAnswers: AnswerMap = { ...prev.answers, [questionId]: value };
-
-      // Recalculate active questions — conditions may change
-      const newQuestions: Question[] = prev.businessCategory
-        ? getActiveQuestions(prev.businessCategory, newAnswers)
-        : prev.questions;
-
-      // Keep currentQuestionIndex pointing to the same question by ID
-      const currentQId = prev.questions[prev.currentQuestionIndex]?.id;
-      const newIndex = currentQId
-        ? Math.max(0, newQuestions.findIndex((q) => q.id === currentQId))
-        : 0;
-
+      const newAnswers = { ...prev.answers, [questionId]: value };
+      const newQuestions = getActiveQuestions(prev.businessCategory || 'generic', newAnswers);
       return {
         ...prev,
         answers: newAnswers,
         questions: newQuestions,
-        currentQuestionIndex: newIndex,
       };
     });
   }, []);
 
-  /** Move to next question or transition to analyzing */
+  /** Go to next question or trigger analyzing phase */
   const goNext = useCallback(() => {
     setState((prev) => {
-      if (prev.currentQuestionIndex >= prev.questions.length - 1) {
+      const nextIdx = prev.currentQuestionIndex + 1;
+      if (nextIdx >= prev.questions.length) {
         return { ...prev, flowPhase: 'analyzing', direction: 'forward' };
       }
-      return {
-        ...prev,
-        currentQuestionIndex: prev.currentQuestionIndex + 1,
-        direction: 'forward',
-      };
+      return { ...prev, currentQuestionIndex: nextIdx, direction: 'forward' };
     });
   }, []);
 
-  /** Move to previous question */
+  /** Go to previous question or back to search */
   const goPrev = useCallback(() => {
     setState((prev) => {
-      if (prev.currentQuestionIndex === 0) return prev;
-      return {
-        ...prev,
-        currentQuestionIndex: prev.currentQuestionIndex - 1,
-        direction: 'backward',
-      };
+      const prevIdx = prev.currentQuestionIndex - 1;
+      if (prevIdx < 0) {
+        return { ...prev, flowPhase: 'search', direction: 'backward' };
+      }
+      return { ...prev, currentQuestionIndex: prevIdx, direction: 'backward' };
     });
   }, []);
 
-  /** Full reset */
-  const resetInterview = useCallback(() => {
-    clearInterviewStorage();
-    setState(initialState);
-  }, []);
-
-  /* ── Derived values ───────────────────────── */
-  const currentQuestion: Question | null =
-    state.questions[state.currentQuestionIndex] ?? null;
-
-  const currentAnswer: AnswerValue =
-    currentQuestion ? (state.answers[currentQuestion.id] ?? null) : null;
+  const currentQuestion: Question | undefined = state.questions[state.currentQuestionIndex];
+  const currentAnswer: AnswerValue | undefined = currentQuestion ? state.answers[currentQuestion.id] : undefined;
 
   return {
     state,
     isHydrated,
     currentQuestion,
     currentAnswer,
+    restartInterview,
     startInterview,
     beginQuestions,
     setAnswer,
     goNext,
     goPrev,
-    resetInterview,
   };
 }

@@ -1,52 +1,63 @@
 import { CoFounderMessage, DecisionLogRecord, ProactiveInsight } from './types';
 import { toNormalizedProfile } from './normalizeHelper';
 
-const CHAT_KEY = 'vector_cofounder_chat_v1';
-const DECISION_LOG_KEY = 'vector_cofounder_decisions_v1';
+const CHAT_KEY_PREFIX = 'vector_cofounder_chat_v2_';
+const DECISION_LOG_KEY_PREFIX = 'vector_cofounder_decisions_v2_';
 
-export function loadChatHistory(): CoFounderMessage[] {
+function getSanitizedKey(prefix: string, name?: string): string {
+  const safeName = (name || 'default').toLowerCase().replace(/[^a-z0-9]/g, '_');
+  return `${prefix}${safeName}`;
+}
+
+export function loadChatHistory(businessName?: string): CoFounderMessage[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(CHAT_KEY);
+    const key = getSanitizedKey(CHAT_KEY_PREFIX, businessName);
+    const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 
-export function saveChatHistory(messages: CoFounderMessage[]): void {
+export function saveChatHistory(messages: CoFounderMessage[], businessName?: string): void {
   try {
-    localStorage.setItem(CHAT_KEY, JSON.stringify(messages));
+    const key = getSanitizedKey(CHAT_KEY_PREFIX, businessName);
+    localStorage.setItem(key, JSON.stringify(messages));
   } catch { /* storage limit */ }
 }
 
-export function loadDecisionLogs(): DecisionLogRecord[] {
+export function loadDecisionLogs(businessName?: string): DecisionLogRecord[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(DECISION_LOG_KEY);
+    const key = getSanitizedKey(DECISION_LOG_KEY_PREFIX, businessName);
+    const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 
-export function saveDecisionLog(record: DecisionLogRecord): DecisionLogRecord[] {
-  const current = loadDecisionLogs();
+export function saveDecisionLog(record: DecisionLogRecord, businessName?: string): DecisionLogRecord[] {
+  const current = loadDecisionLogs(businessName);
   const updated = [record, ...current];
   try {
-    localStorage.setItem(DECISION_LOG_KEY, JSON.stringify(updated));
+    const key = getSanitizedKey(DECISION_LOG_KEY_PREFIX, businessName);
+    localStorage.setItem(key, JSON.stringify(updated));
   } catch { /* storage limit */ }
   return updated;
 }
 
 export function updateDecisionLogStatus(
   id: string,
-  status: 'accepted' | 'rejected' | 'modified'
+  status: 'accepted' | 'rejected' | 'modified',
+  businessName?: string
 ): DecisionLogRecord[] {
-  const current = loadDecisionLogs();
+  const current = loadDecisionLogs(businessName);
   const updated = current.map((d) => (d.id === id ? { ...d, status } : d));
   try {
-    localStorage.setItem(DECISION_LOG_KEY, JSON.stringify(updated));
+    const key = getSanitizedKey(DECISION_LOG_KEY_PREFIX, businessName);
+    localStorage.setItem(key, JSON.stringify(updated));
   } catch { /* storage limit */ }
   return updated;
 }
@@ -69,7 +80,7 @@ export function generateProactiveInsights(
       category: 'budget',
       severity: 'medium',
       title: 'Lean Runway Alert',
-      description: `Your ₹${profile.budgetValue.toLocaleString('en-IN')} budget is lean for ${profile.businessType}. Consider deferring custom dev to maximize ad spend.`,
+      description: `Your ${profile.budgetFormatted} budget is lean for ${profile.businessType}. Consider deferring custom dev to maximize ad spend.`,
       suggestedAction: { label: 'Optimize Budget', href: '/workspace/budget' },
     });
   }

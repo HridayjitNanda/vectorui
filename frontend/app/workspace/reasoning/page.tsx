@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Scale } from 'lucide-react';
+import { Scale, Sparkles, UserCheck, MessageSquare, ShieldCheck, Zap } from 'lucide-react';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { toNormalizedProfile } from '@/lib/cofounder/normalizeHelper';
 import { AIAdvisoryStyle, DebateResolution } from '@/lib/reasoning/types';
@@ -17,16 +17,55 @@ const STYLES: AIAdvisoryStyle[] = [
   'Creative Brand Partner',
 ];
 
-const PRESETS = [
-  'Should I launch online first or open a physical store in my city?',
-  'Should I allocate more budget to Meta ads or supplier packaging?',
-  'Is it better to bootstrap or seek angel investors for Month 1?',
-];
+function getCategoryPresets(text: string, city: string) {
+  const t = text.toLowerCase();
+
+  if (/cafe|coffee|restaurant|food|bakery|kitchen|bistro|diner|beverage/i.test(t)) {
+    return [
+      `Should I focus on Swiggy/Zomato delivery or high-street dine-in seating in ${city}?`,
+      'Should I buy a commercial espresso machine outright or take an equipment lease?',
+      'Is it better to invest in premium packaging or Instagram food-blogger marketing?',
+    ];
+  }
+  if (/clothing|apparel|garment|d2c|fashion|wear|streetwear|brand|organic apparel|sustainable/i.test(t)) {
+    return [
+      `Should I source organic fabric from Ludhiana mills or CMT factories in Surat?`,
+      'Should I launch with 3 core hero styles or a full 10-SKU seasonal collection?',
+      `Is Meta ad spend or influencer lookbook seeding more cost-effective for Day 1 in ${city}?`,
+    ];
+  }
+  if (/saas|software|tech|app|platform|cloud|digital|ai/i.test(t)) {
+    return [
+      'Should I launch a self-serve Freemium tier or target high-ticket Enterprise pilots?',
+      'Should I prioritize inbound SEO content or direct LinkedIn founder outreach?',
+      'Is AWS Cloud infrastructure with startup credits better than Vercel hosting?',
+    ];
+  }
+  if (/gym|fitness|workout|yoga|studio|pilates/i.test(t)) {
+    return [
+      `Should I launch with a founding member presale discount or standard monthly passes in ${city}?`,
+      'Should I lease commercial cardio equipment or purchase refurbished strength rigs?',
+      'Is influencer seeding or local corporate wellness partnerships better for month 1?',
+    ];
+  }
+  if (/salon|spa|beauty|skincare|cosmetics/i.test(t)) {
+    return [
+      'Should I launch a single Vitamin C signature serum or a 4-step routine bundle?',
+      `Should I sell primarily D2C online or get into local boutique retail stores in ${city}?`,
+      'Is CDSCO licensing or organic dermatological lab certification more urgent?',
+    ];
+  }
+
+  return [
+    `Should I launch online first or open a physical store/office in ${city}?`,
+    'Should I allocate more budget to digital performance ads or product packaging?',
+    'Is it better to bootstrap Month 1 or seek angel investors immediately?',
+  ];
+}
 
 export default function ReasoningStudioPage() {
   const { report, profile: rawProfile } = useWorkspace();
   const [selectedStyle, setSelectedStyle] = useState<AIAdvisoryStyle>('Strategic Advisor');
-  const [customQuestion, setCustomQuestion] = useState(PRESETS[0]);
   const [debateResult, setDebateResult] = useState<DebateResolution | null>(null);
   const [isDebating, setIsDebating] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -34,6 +73,12 @@ export default function ReasoningStudioPage() {
   if (!rawProfile) return null;
   const profile = toNormalizedProfile(rawProfile, report);
   const dna = computeBusinessDNA(profile);
+
+  const presets = useMemo(() => {
+    return getCategoryPresets((profile.businessType || '') + ' ' + (profile.businessName || ''), profile.city || 'India');
+  }, [profile]);
+
+  const [customQuestion, setCustomQuestion] = useState(presets[0]);
 
   const handleRunDebate = async (q: string) => {
     setIsDebating(true);
@@ -54,7 +99,7 @@ export default function ReasoningStudioPage() {
         <div>
           <p className="text-[11px] text-ws-muted font-body uppercase tracking-widest mb-1">Multi-Agent Advisory Board</p>
           <h2 className="text-xl font-heading font-bold text-brand-blue flex items-center gap-2">
-            🎓 AI Reasoning & Expert Panel <span className="text-xs bg-purple-50 text-purple-700 font-normal px-2.5 py-0.5 rounded-full border border-purple-100">7 Expert Advisors</span>
+            🎓 AI Expert Panel <span className="text-xs bg-purple-50 text-purple-700 font-normal px-2.5 py-0.5 rounded-full border border-purple-100">7 Expert Advisors</span>
           </h2>
           <p className="text-sm text-gray-400 font-body mt-0.5">Vector evaluates decisions through Finance, Marketing, Operations, Risk, Customer, Growth, and Competition perspectives.</p>
         </div>
@@ -90,19 +135,19 @@ export default function ReasoningStudioPage() {
             onChange={(e) => setCustomQuestion(e.target.value)}
             rows={2}
             className="w-full text-xs font-body border border-gray-200 rounded-xl p-3 outline-none focus:border-brand-coral bg-gray-50/50"
-            placeholder="Type any strategic business question..."
+            placeholder={`Ask any strategic question for ${profile.businessName}...`}
           />
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] text-gray-400 font-body">Or choose preset:</span>
-            {PRESETS.map((p, idx) => (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="text-[10px] text-gray-400 font-body">Startup specific presets:</span>
+            {presets.map((p, idx) => (
               <button
                 key={idx}
                 onClick={() => {
                   setCustomQuestion(p);
                   handleRunDebate(p);
                 }}
-                className="text-[10px] font-body text-gray-600 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-lg truncate max-w-xs"
+                className="text-[10px] font-body text-gray-700 bg-gray-100 hover:bg-gray-200 px-2.5 py-1.5 rounded-xl text-left transition-all"
               >
                 {p}
               </button>

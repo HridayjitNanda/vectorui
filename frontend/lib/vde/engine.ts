@@ -35,7 +35,8 @@ export function normalizeProfile(
   const city = answers.city || answers.location || 'Chandigarh';
   const targetAudience = answers.targetAudience || answers.target_customers || 'Young Urban Professionals';
   const isOnline = answers.isOnline !== undefined ? String(answers.isOnline) === 'true' : true;
-  const timeline = answers.timeline || answers.launchDate || '5 Weeks';
+  const rawTimeline = answers.launch_date || answers.mvp_timeline || answers.timeline || answers.launchDate || '1-3-months';
+  const timeline = rawTimeline;
   const riskAppetite = (answers.riskAppetite as 'Low' | 'Medium' | 'High') || 'Medium';
 
   return {

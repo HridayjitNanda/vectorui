@@ -1,260 +1,204 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Button from "@/components/ui/Button";
-import FloatingShapes from "@/components/landing/FloatingShapes";
-
-/* ── Animated hero flow diagram ────────────────────────────────── */
-const flowNodes = [
-  { id: "idea", label: "Your Idea", emoji: "💡", color: "#FFD166", x: 50, y: 20 },
-  { id: "ai", label: "AI Reasoning", emoji: "🧠", color: "#FF6B35", x: 50, y: 110 },
-  { id: "market", label: "Market Research", emoji: "📊", color: "#60A5FA", x: 10, y: 210 },
-  { id: "budget", label: "Budget Plan", emoji: "💰", color: "#34D399", x: 90, y: 210 },
-  { id: "compete", label: "Competitors", emoji: "🏆", color: "#F472B6", x: 10, y: 310 },
-  { id: "supplier", label: "Suppliers", emoji: "🤝", color: "#818CF8", x: 90, y: 310 },
-  { id: "launch", label: "Launch Plan", emoji: "🚀", color: "#FF6B35", x: 50, y: 400 },
-  { id: "report", label: "Business Report", emoji: "📋", color: "#1B2A4A", x: 50, y: 490 },
-];
-
-/* SVG connection paths */
-const paths = [
-  "M 130 55 L 130 120",               // idea → ai
-  "M 105 160 L 60 220",              // ai → market (left)
-  "M 155 160 L 195 220",             // ai → budget (right)
-  "M 55 255 L 55 320",               // market → compete
-  "M 195 255 L 195 320",             // budget → supplier
-  "M 80 355 L 120 415",             // compete → launch
-  "M 195 355 L 160 415",            // supplier → launch
-  "M 130 440 L 130 505",            // launch → report
-];
-
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12 } },
-};
-
-const nodeVariants = {
-  hidden: { opacity: 0, scale: 0.6 },
-  visible: { opacity: 1, scale: 1, transition: { type: 'spring' as const, stiffness: 280, damping: 22 } },
-};
-
-const pathVariants = {
-  hidden: { pathLength: 0, opacity: 0 },
-  visible: { pathLength: 1, opacity: 1, transition: { duration: 0.6, ease: 'easeInOut' as const } },
-};
-
-function HeroIllustration() {
-  return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-      className="relative w-full max-w-sm mx-auto"
-    >
-      <svg
-        viewBox="0 0 250 560"
-        className="w-full h-auto"
-        fill="none"
-        aria-label="AI business planning flow diagram"
-      >
-        {/* Connection paths */}
-        {paths.map((d, i) => (
-          <motion.path
-            key={i}
-            d={d}
-            stroke="#D1C8BE"
-            strokeWidth="2"
-            strokeDasharray="6 5"
-            variants={pathVariants}
-            style={{ originX: "0%", originY: "0%" }}
-          />
-        ))}
-
-        {/* Animated flow dots on paths */}
-        {paths.map((_, i) => (
-          <motion.circle
-            key={`dot-${i}`}
-            r="4"
-            fill="#FF6B35"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 0] }}
-            transition={{
-              duration: 1.8,
-              repeat: Infinity,
-              delay: i * 0.35 + 1,
-              ease: "easeInOut",
-            }}
-            style={{ offsetPath: `path("${paths[i]}")` }}
-          />
-        ))}
-
-        {/* Flow nodes */}
-        {flowNodes.map((node) => {
-          const cx = (node.x / 100) * 250;
-          const cy = node.y;
-          return (
-            <motion.g key={node.id} variants={nodeVariants}>
-              {/* Node circle */}
-              <circle cx={cx} cy={cy + 20} r={28} fill={node.color} opacity={0.15} />
-              <circle cx={cx} cy={cy + 20} r={22} fill="white" stroke={node.color} strokeWidth="2.5" />
-              {/* Emoji */}
-              <text
-                x={cx}
-                y={cy + 26}
-                textAnchor="middle"
-                fontSize="16"
-                fontFamily="system-ui"
-              >
-                {node.emoji}
-              </text>
-              {/* Label */}
-              <text
-                x={cx}
-                y={cy + 60}
-                textAnchor="middle"
-                fontSize="9"
-                fontFamily="Outfit, sans-serif"
-                fontWeight="600"
-                fill="#1B2A4A"
-              >
-                {node.label}
-              </text>
-            </motion.g>
-          );
-        })}
-      </svg>
-
-      {/* Floating badge */}
-      <motion.div
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -right-4 top-1/3 bg-white rounded-2xl shadow-card px-4 py-3 border border-white/80"
-      >
-        <div className="text-xs text-text-muted font-body">Generated in</div>
-        <div className="text-lg font-heading font-bold text-brand-coral">3 mins</div>
-      </motion.div>
-
-      {/* Another floating badge */}
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' as const, delay: 0.5 }}
-        className="absolute -left-6 top-1/2 bg-white rounded-2xl shadow-card px-4 py-3 border border-white/80"
-      >
-        <div className="text-xs text-text-muted font-body">Accuracy</div>
-        <div className="text-lg font-heading font-bold text-brand-blue">98.2%</div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-/* ── Hero text variants ─────────────────────────────────────────── */
-const textContainer = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.15, delayChildren: 0.2 } },
-};
-const textItem = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: 'easeOut' as const } },
-};
+import { Sparkles, Rocket, TrendingUp, Target, DollarSign, CheckCircle2, ArrowRight } from "lucide-react";
 
 export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center bg-brand-offwhite overflow-hidden pt-20"
+      className="relative min-h-screen flex items-center bg-[#FFF1D6] overflow-hidden pt-24 pb-16"
     >
-      <FloatingShapes />
+      {/* Background Animated Blobs & Doodles */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-12 left-10 w-72 h-72 bg-[#FFD6B8] blob-1 opacity-70 filter blur-xl animate-float-slow" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#4FC3C8] blob-2 opacity-50 filter blur-2xl animate-float-slow" style={{ animationDelay: "2s" }} />
+        <div className="absolute top-1/3 right-1/4 w-80 h-80 bg-[#FF6FAE] blob-3 opacity-40 filter blur-xl animate-float-slow" style={{ animationDelay: "4s" }} />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          {/* ── Left: Text ── */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={textContainer}
-            className="text-center lg:text-left"
-          >
-            {/* Badge */}
-            <motion.div variants={textItem} className="inline-flex items-center gap-2 mb-6">
-              <span className="px-4 py-1.5 bg-brand-yellow/30 text-brand-blue rounded-full text-sm font-heading font-semibold border border-brand-yellow/50">
-                ✨ AI Business Co-Founder
-              </span>
-            </motion.div>
-
-            {/* Heading */}
-            <motion.h1
-              variants={textItem}
-              className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl text-brand-blue leading-[1.08] tracking-tight mb-6"
-            >
-              Every Great Business{" "}
-              <span className="text-gradient-coral">Starts With</span>{" "}
-              One Idea.
-            </motion.h1>
-
-            {/* Subheading */}
-            <motion.p
-              variants={textItem}
-              className="font-body text-lg sm:text-xl text-text-secondary leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8"
-            >
-              Turn any business idea into a complete execution strategy —
-              market research, budgets, competitors, suppliers, and your
-              launch roadmap — powered by AI reasoning, not templates.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              variants={textItem}
-              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
-            >
-              <a href="/onboarding">
-                <Button variant="primary" size="lg">
-                  Start Building →
-                </Button>
-              </a>
-              <Button variant="secondary" size="lg">
-                See Example Report
-              </Button>
-            </motion.div>
-
-            {/* Social proof */}
-            <motion.div
-              variants={textItem}
-              className="mt-10 flex items-center gap-6 justify-center lg:justify-start"
-            >
-              {/* Avatars */}
-              <div className="flex -space-x-3">
-                {["#FF6B35", "#FFD166", "#34D399", "#60A5FA"].map((color, i) => (
-                  <div
-                    key={i}
-                    className="w-9 h-9 rounded-full border-2 border-brand-offwhite flex items-center justify-center text-white text-xs font-bold"
-                    style={{ backgroundColor: color }}
-                  >
-                    {["S", "A", "M", "K"][i]}
-                  </div>
-                ))}
-              </div>
-              <div>
-                <div className="text-brand-blue font-heading font-bold text-sm">2,400+ founders</div>
-                <div className="text-text-muted text-xs font-body">built their plan with Vector</div>
-              </div>
-              <div className="text-brand-yellow text-sm">★★★★★</div>
-            </motion.div>
-          </motion.div>
-
-          {/* ── Right: Illustration ── */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
-            className="relative flex justify-center lg:justify-end"
-          >
-            <HeroIllustration />
-          </motion.div>
-        </div>
+        {/* Hand-drawn Doodles & Sparkles */}
+        <span className="absolute top-28 left-1/4 text-2xl text-[#1E1E2A] animate-spin-slow opacity-60">✦</span>
+        <span className="absolute bottom-20 left-12 text-3xl text-[#FF7B6B] rotate-12 opacity-80">★</span>
+        <span className="absolute top-40 right-16 text-4xl text-[#FFD84D] -rotate-12 opacity-80">✹</span>
       </div>
 
-      {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-brand-offwhite to-transparent pointer-events-none" />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          
+          {/* ── Left Column: Headline & Sticker Content (7 cols) ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-7 text-center lg:text-left space-y-6"
+          >
+            {/* Top Sticker Badge */}
+            <div className="inline-flex items-center gap-2 bg-[#FFD84D] text-[#1E1E2A] px-4 py-1.5 rounded-xl border-2 border-[#1E1E2A] shadow-[3px_3px_0px_#1E1E2A] -rotate-1 font-heading font-extrabold text-xs uppercase tracking-wider">
+              <Sparkles size={14} className="text-[#FF7B6B]" />
+              <span>AI Business Co-Founder 🚀</span>
+            </div>
+
+            {/* Main Headline */}
+            <h1 className="font-heading font-black text-4xl sm:text-6xl lg:text-7xl text-[#1E1E2A] leading-[1.08] tracking-tight">
+              Turn your idea into{" "}
+              <span className="relative inline-block px-3 py-1 bg-[#FF6FAE] text-white rounded-2xl border-2 border-[#1E1E2A] shadow-[4px_4px_0px_#1E1E2A] rotate-1">
+                reality
+              </span>{" "}
+              with <span className="marker-yellow">Vector.</span>
+            </h1>
+
+            {/* Subtitle */}
+            <p className="font-body text-base sm:text-xl text-[#1E1E2A]/85 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              Every great business starts with one idea. Vector converts your vision into market research, budgets, competitors, suppliers, and launch roadmaps — powered by AI reasoning, not templates.
+            </p>
+
+            {/* Sticker CTAs */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+              <a
+                href="/login"
+                className="bg-[#FF7B6B] hover:bg-[#FFD84D] text-white hover:text-[#1E1E2A] font-heading font-extrabold text-sm sm:text-base px-7 py-4 rounded-2xl border-2 border-[#1E1E2A] shadow-[5px_5px_0px_#1E1E2A] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0px_#1E1E2A] transition-all flex items-center gap-2 -rotate-1"
+              >
+                <span>Start Building Now</span>
+                <Rocket size={18} />
+              </a>
+
+              <a
+                href="#features"
+                className="bg-[#FFFFFF] text-[#1E1E2A] font-heading font-bold text-sm sm:text-base px-6 py-4 rounded-2xl border-2 border-[#1E1E2A] shadow-[4px_4px_0px_#1E1E2A] hover:bg-[#FFD6B8] transition-all flex items-center gap-2 rotate-1"
+              >
+                <span>Explore Features</span>
+                <ArrowRight size={16} />
+              </a>
+            </div>
+
+            {/* Social Proof Sticker */}
+            <div className="pt-4 flex items-center justify-center lg:justify-start gap-4">
+              <div className="bg-[#FFF9EF] px-4 py-2 rounded-2xl border-2 border-[#1E1E2A] shadow-[3px_3px_0px_#1E1E2A] flex items-center gap-3">
+                <div className="flex -space-x-2">
+                  {["#FF7B6B", "#FFD84D", "#4FC3C8", "#FF6FAE"].map((c, idx) => (
+                    <div
+                      key={idx}
+                      className="w-7 h-7 rounded-full border-2 border-[#1E1E2A] flex items-center justify-center text-[10px] font-bold text-[#1E1E2A]"
+                      style={{ backgroundColor: c }}
+                    >
+                      {["S", "A", "M", "K"][idx]}
+                    </div>
+                  ))}
+                </div>
+                <div className="text-left">
+                  <p className="font-heading font-extrabold text-xs text-[#1E1E2A]">2,400+ Founders</p>
+                  <p className="text-[10px] text-[#1E1E2A]/70 font-body">Building with Vector</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ── Right Column: AI Founder Workspace Card Poster (5 cols) ── */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="lg:col-span-5 relative"
+          >
+            {/* Outer Workspace Poster Canvas */}
+            <div className="bg-white border-3 border-[#1E1E2A] rounded-3xl p-5 shadow-[8px_8px_0px_#1E1E2A] space-y-4 relative">
+              
+              {/* Workspace Header */}
+              <div className="flex items-center justify-between border-b-2 border-[#1E1E2A] pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-[#FF7B6B] border border-[#1E1E2A]" />
+                  <div className="w-3 h-3 rounded-full bg-[#FFD84D] border border-[#1E1E2A]" />
+                  <div className="w-3 h-3 rounded-full bg-[#4FC3C8] border border-[#1E1E2A]" />
+                </div>
+                <span className="font-heading font-bold text-xs text-[#1E1E2A] bg-[#FFF1D6] px-2.5 py-0.5 rounded-lg border border-[#1E1E2A]">
+                  Vector OS v2.0 ✦
+                </span>
+              </div>
+
+              {/* Inner Dashboard Cards */}
+              <div className="space-y-3 font-body">
+                {/* Executive Summary Widget */}
+                <div className="bg-[#FFD6B8] border-2 border-[#1E1E2A] rounded-2xl p-3.5 space-y-1 shadow-[3px_3px_0px_#1E1E2A]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-heading font-extrabold uppercase text-[#1E1E2A]">AI Executive Strategy</span>
+                    <span className="text-[10px] bg-white text-[#1E1E2A] font-bold px-2 py-0.5 rounded-md border border-[#1E1E2A]">98.4% Confidence</span>
+                  </div>
+                  <p className="text-xs text-[#1E1E2A] font-semibold leading-snug">
+                    Launch D2C Eco-Fashion store in Chandigarh. High regional demand detected (+14.8% YoY).
+                  </p>
+                </div>
+
+                {/* Grid Widgets */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-[#4FC3C8]/30 border-2 border-[#1E1E2A] rounded-2xl p-3 space-y-1 shadow-[2.5px_2.5px_0px_#1E1E2A]">
+                    <div className="flex items-center gap-1 text-[10px] font-heading font-extrabold text-[#1E1E2A]">
+                      <TrendingUp size={12} /> Demand Score
+                    </div>
+                    <p className="text-xl font-heading font-black text-[#1E1E2A]">88/100</p>
+                  </div>
+
+                  <div className="bg-[#FFD84D]/40 border-2 border-[#1E1E2A] rounded-2xl p-3 space-y-1 shadow-[2.5px_2.5px_0px_#1E1E2A]">
+                    <div className="flex items-center gap-1 text-[10px] font-heading font-extrabold text-[#1E1E2A]">
+                      <DollarSign size={12} /> Target Budget
+                    </div>
+                    <p className="text-xl font-heading font-black text-[#1E1E2A]">₹2,00,000</p>
+                  </div>
+                </div>
+
+                {/* Timeline Mini Roadmap Widget */}
+                <div className="bg-[#FFF1D6] border-2 border-[#1E1E2A] rounded-2xl p-3 space-y-2 shadow-[3px_3px_0px_#1E1E2A]">
+                  <div className="flex items-center justify-between text-[10px] font-heading font-extrabold text-[#1E1E2A]">
+                    <span>5-Week Launch Roadmap</span>
+                    <CheckCircle2 size={12} className="text-[#FF7B6B]" />
+                  </div>
+                  <div className="w-full bg-white border border-[#1E1E2A] h-3 rounded-full overflow-hidden p-0.5">
+                    <div className="bg-[#FF7B6B] h-full rounded-full w-4/5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* ── FLOATING STICKERS SURROUNDING HERO ── */}
+
+              {/* Sticker 1: Market Found */}
+              <motion.div
+                animate={{ y: [0, -8, 0], rotate: [-2, 1, -2] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -top-6 -left-6 bg-[#4FC3C8] text-[#1E1E2A] px-3.5 py-1.5 rounded-xl border-2 border-[#1E1E2A] shadow-[4px_4px_0px_#1E1E2A] font-heading font-extrabold text-xs uppercase flex items-center gap-1.5 -rotate-3"
+              >
+                <span>Market Found ✦</span>
+              </motion.div>
+
+              {/* Sticker 2: AI Strategy Ready */}
+              <motion.div
+                animate={{ y: [0, 8, 0], rotate: [3, -1, 3] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                className="absolute -bottom-6 -right-4 bg-[#FFD84D] text-[#1E1E2A] px-4 py-2 rounded-xl border-2 border-[#1E1E2A] shadow-[4px_4px_0px_#1E1E2A] font-heading font-extrabold text-xs uppercase flex items-center gap-1.5 rotate-3"
+              >
+                <span>AI Strategy Ready 🚀</span>
+              </motion.div>
+
+              {/* Sticker 3: Competitor Detected */}
+              <motion.div
+                animate={{ x: [0, 6, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="absolute top-1/2 -right-8 bg-[#FF6FAE] text-white px-3 py-1.5 rounded-xl border-2 border-[#1E1E2A] shadow-[3.5px_3.5px_0px_#1E1E2A] font-heading font-extrabold text-xs uppercase flex items-center gap-1.5 rotate-6"
+              >
+                <span>Competitor Detected 🎯</span>
+              </motion.div>
+
+              {/* Sticker 4: Roadmap Generated */}
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+                className="absolute -bottom-5 -left-6 bg-[#FF7B6B] text-white px-3.5 py-1.5 rounded-xl border-2 border-[#1E1E2A] shadow-[3.5px_3.5px_0px_#1E1E2A] font-heading font-extrabold text-xs uppercase flex items-center gap-1.5 -rotate-6"
+              >
+                <span>Roadmap Generated 📋</span>
+              </motion.div>
+
+            </div>
+          </motion.div>
+
+        </div>
+      </div>
     </section>
   );
 }

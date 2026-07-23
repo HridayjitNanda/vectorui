@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { WorkspaceProvider, useWorkspace } from '@/contexts/WorkspaceContext';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 import WorkspaceSidebar from '@/components/workspace/WorkspaceSidebar';
 import WorkspaceTopNav from '@/components/workspace/WorkspaceTopNav';
 
@@ -18,11 +18,11 @@ function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-ws-bg flex items-center justify-center">
+      <div className="min-h-screen bg-[#FFF1D6] flex items-center justify-center">
         <div className="flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-brand-coral animate-bounce" style={{ animationDelay: '0ms' }} />
-          <div className="w-2 h-2 rounded-full bg-brand-coral animate-bounce" style={{ animationDelay: '150ms' }} />
-          <div className="w-2 h-2 rounded-full bg-brand-coral animate-bounce" style={{ animationDelay: '300ms' }} />
+          <div className="w-3 h-3 rounded-full bg-[#FF7B6B] animate-bounce" style={{ animationDelay: '0ms' }} />
+          <div className="w-3 h-3 rounded-full bg-[#FF7B6B] animate-bounce" style={{ animationDelay: '150ms' }} />
+          <div className="w-3 h-3 rounded-full bg-[#FF7B6B] animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     );
@@ -31,7 +31,7 @@ function WorkspaceShell({ children }: { children: React.ReactNode }) {
   if (!report) return null;
 
   return (
-    <div className="flex h-screen bg-ws-bg overflow-hidden">
+    <div className="flex h-screen bg-[#FFF1D6] overflow-hidden">
       <WorkspaceSidebar />
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <WorkspaceTopNav />
@@ -44,9 +44,5 @@ function WorkspaceShell({ children }: { children: React.ReactNode }) {
 }
 
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <WorkspaceProvider>
-      <WorkspaceShell>{children}</WorkspaceShell>
-    </WorkspaceProvider>
-  );
+  return <WorkspaceShell>{children}</WorkspaceShell>;
 }

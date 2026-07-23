@@ -30,7 +30,7 @@ export default function LaunchRoadmapPage() {
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <p className="text-[11px] text-ws-muted font-body uppercase tracking-widest mb-1">Launch Roadmap</p>
         <h2 className="text-xl font-heading font-bold text-brand-blue">Execution Timeline</h2>
-        <p className="text-sm text-gray-400 font-body mt-0.5">Step-by-step milestones to launch {report.businessName}</p>
+        <p className="text-sm text-gray-400 font-body mt-0.5">{report.roadmap.length}-Week step-by-step milestones to launch {report.businessName}</p>
       </motion.div>
 
       {/* Progress Card */}

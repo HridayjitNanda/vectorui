@@ -40,10 +40,12 @@ export default function QuestionCard({
 }: QuestionCardProps) {
   // Check if answer is provided to enable Next button if required
   const hasAnswer =
-    answer !== null &&
+    question.type === 'budget' ||
+    question.type === 'toggle' ||
+    (answer !== null &&
     answer !== undefined &&
     answer !== '' &&
-    !(Array.isArray(answer) && answer.length === 0);
+    !(Array.isArray(answer) && answer.length === 0));
 
   const isNextDisabled = question.required && !hasAnswer;
 
@@ -73,24 +75,24 @@ export default function QuestionCard({
           animate="center"
           exit="exit"
           transition={{ duration: 0.35, ease: "easeOut" }}
-          className="bg-white rounded-3xl shadow-card border border-white/80 p-6 sm:p-10 relative"
+          className="bg-white rounded-3xl border-3 border-[#1E1E2A] shadow-[6px_6px_0px_#1E1E2A] p-6 sm:p-10 relative"
         >
           {/* Top Question Counter Badge */}
           <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-heading font-bold uppercase tracking-wider text-brand-coral bg-brand-coral/10 px-3 py-1 rounded-full">
+            <span className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#1E1E2A] bg-[#FFD84D] px-3 py-1 rounded-xl border border-[#1E1E2A]">
               Question {questionIndex + 1} of {totalQuestions}
             </span>
             {question.required && (
-              <span className="text-xs font-body text-text-muted">* Required</span>
+              <span className="text-xs font-heading font-extrabold text-[#FF7B6B]">* Required</span>
             )}
           </div>
 
           {/* Question Title & Subtext */}
-          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-brand-blue leading-snug mb-2">
+          <h2 className="font-heading font-black text-2xl sm:text-3xl text-[#1E1E2A] leading-snug mb-2">
             {question.text}
           </h2>
           {question.subtext && (
-            <p className="font-body text-text-secondary text-sm sm:text-base mb-4">
+            <p className="font-body text-[#1E1E2A]/75 text-sm sm:text-base mb-4">
               {question.subtext}
             </p>
           )}
@@ -112,7 +114,6 @@ export default function QuestionCard({
                 options={question.options}
                 value={answer}
                 onChange={(val) => onAnswerChange(val)}
-                maxSelections={question.maxSelections}
               />
             )}
 
@@ -121,7 +122,6 @@ export default function QuestionCard({
                 value={answer}
                 onChange={(val) => onAnswerChange(val)}
                 placeholder={question.placeholder}
-                multiline={question.text.length > 50}
               />
             )}
 
@@ -175,12 +175,12 @@ export default function QuestionCard({
           </div>
 
           {/* Bottom Navigation Buttons */}
-          <div className="flex items-center justify-between mt-8 pt-6 border-t border-gray-100">
+          <div className="flex items-center justify-between mt-8 pt-6 border-t-2 border-[#1E1E2A]/10">
             <button
               type="button"
               onClick={onPrev}
               disabled={!canPrev}
-              className="px-5 py-2.5 rounded-xl font-body font-semibold text-sm text-text-secondary hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm text-[#1E1E2A] bg-[#FFF1D6] border border-[#1E1E2A] hover:bg-[#FFD6B8] disabled:opacity-30 disabled:hover:bg-[#FFF1D6] transition-all cursor-pointer"
             >
               ← Previous
             </button>
@@ -189,10 +189,13 @@ export default function QuestionCard({
               type="button"
               onClick={onNext}
               disabled={isNextDisabled}
-              className="px-7 py-3 bg-gradient-coral text-white font-heading font-semibold text-sm rounded-xl shadow-coral hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 transition-all cursor-pointer flex items-center gap-1.5"
+              className={`px-7 py-3 font-heading font-extrabold text-xs sm:text-sm rounded-2xl border-2 border-[#1E1E2A] shadow-[3px_3px_0px_#1E1E2A] transition-all cursor-pointer flex items-center gap-1.5 ${
+                isNextDisabled
+                  ? 'bg-gray-200 text-[#1E1E2A]/40 cursor-not-allowed border-gray-400 shadow-none'
+                  : 'bg-[#FF7B6B] hover:bg-[#FFD84D] text-white hover:text-[#1E1E2A]'
+              }`}
             >
-              <span>{questionIndex === totalQuestions - 1 ? 'Finish & Analyze' : 'Next'}</span>
-              <span>→</span>
+              <span>{questionIndex === totalQuestions - 1 ? 'Finish & Analyze 🚀' : 'Next →'}</span>
             </button>
           </div>
         </motion.div>
